@@ -11,6 +11,19 @@ from mia_buildings.models import Building, BuildingImage
 logger = logging.getLogger(__name__)
 
 
+@receiver(pre_save, sender=BuildingImage)
+def reset_thumbnails_on_image_change(sender, instance, **kwargs):
+    if not instance.pk:
+        return
+
+    old_image = (
+        sender.objects.filter(pk=instance.pk).values_list("image", flat=True).first()
+    )
+    if old_image and old_image != instance.image.name:
+        # Thumbnail urls are derived from the file name, so a replaced image needs its own thumbnails.
+        instance.thumbnails_created = None
+
+
 @receiver(post_save, sender=BuildingImage)
 def generate_thumbnails(sender, instance, created, **kwargs):
     if instance.is_published and not instance.thumbnails_created:
