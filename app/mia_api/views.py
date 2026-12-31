@@ -68,8 +68,11 @@ class BuildingView(GenericAPIView):
                 )
             return building
 
-        logger.debug(f"Return {self.buildings.count()} buildings")
-        return self.buildings
+        # .all() returns a fresh queryset: the class attribute must not cache its result
+        # across requests (that kept the list frozen until the next restart).
+        buildings = self.buildings.all()
+        logger.debug(f"Return {buildings.count()} buildings")
+        return buildings
 
     def get_serializer_class(self):
         # version = self.kwargs.get('version', 'v1')
@@ -105,6 +108,8 @@ class BuildingsCountView(GenericAPIView):
         try:
             if date_param:
                 parsed_date = parse_date_with_timezone(date_param)
+                if parsed_date is None:
+                    raise ValueError(f"Invalid date: {date_param}")
                 normalized_parsed_date = normalize_to_utc(parsed_date)
 
                 buildings = self.get_queryset().filter(
@@ -145,7 +150,7 @@ class ArchitectView(GenericAPIView):
 
             return architect
 
-        return self.architects
+        return self.architects.all()  # fresh queryset per request, see BuildingView
 
     def get_serializer_class(self):
         # version = self.kwargs.get('version', 'v1')

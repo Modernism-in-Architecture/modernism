@@ -9,7 +9,6 @@ from modernism.sitemaps import (
     BuildingsSitemap,
     DevelopersSitemap,
     FactsSitemap,
-    ProfessorsSitemap,
     StaticViewSitemap,
 )
 
@@ -18,7 +17,6 @@ sitemaps = {
     "buildings": BuildingsSitemap,
     "architects": ArchitectsSitemap,
     "developers": DevelopersSitemap,
-    "professors": ProfessorsSitemap,
     "facts": FactsSitemap,
 }
 

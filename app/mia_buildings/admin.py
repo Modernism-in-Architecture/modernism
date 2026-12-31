@@ -9,7 +9,6 @@ from django.forms import Textarea, TextInput
 from django.http.response import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import path
-from mia_facts.models import Photographer
 from mia_general.models import ToDoItem
 from modernism.tools import validate_and_clean_content_markup
 
@@ -378,38 +377,6 @@ class BuildingAdmin(SortableAdminBase, admin.ModelAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("city__country")
-
-    def save_model(self, request, obj, form, change):
-        obj.save()
-
-        if (
-            "photographer" in form.changed_data
-            or "multiple_images" in form.changed_data
-        ):
-            photographer_id = form.cleaned_data.get("photographer")
-            building_photographer = None
-            if photographer_id:
-                building_photographer = Photographer.objects.filter(
-                    id=photographer_id
-                ).first()
-
-            building_photos = request.FILES.getlist("multiple_images")
-            number_of_existing_images = obj.buildingimage_set.count()
-
-            for index, photo in enumerate(building_photos):
-                building_image, created = BuildingImage.objects.get_or_create(
-                    building=obj, image=photo
-                )
-                if building_photographer:
-                    building_image.photographer = building_photographer
-                if obj.city and obj.city.country:
-                    building_image.tags.add(obj.city.country.name)
-                if obj.city:
-                    building_image.tags.add(obj.city.name)
-
-                building_image.title = f"{obj.name}-{number_of_existing_images + index}"
-
-                building_image.save()
 
 
 @admin.register(ConstructionType)
