@@ -46,7 +46,8 @@ def bulkupload_images(request):
             return redirect(
                 "admin:mia_buildings_buildingimage_changelist",
             )
-    form = BulkUploadImagesForm()
+    else:
+        form = BulkUploadImagesForm()
 
     payload = {"form": form, "title": "Upload multiple images"}
 

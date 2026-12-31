@@ -27,8 +27,8 @@ class ArchitectBaseSerializer(ModelSerializer):
 
 
 class BuildingBaseSerializer(ModelSerializer):
-    city = CharField(source="city.name")
-    country = CharField(source="city.country.name")
+    city = CharField(source="city.name", default="")
+    country = CharField(source="city.country.name", default="")
     latitude = FloatField()
     longitude = FloatField()
     feed_image = SerializerMethodField()
@@ -151,8 +151,11 @@ class BuildingListSerializerV1(BuildingBaseSerializer):
 
     def get_preview_image(self, obj):
         request = self.context.get("request")
-        feed_image = obj.feed_images[0]
+        feed_image = obj.feed_images[0] if obj.feed_images else None
         preview_thumb_full_url = ""
+
+        if not feed_image:
+            return preview_thumb_full_url
 
         if not feed_image.thumbnails_created:
             try:

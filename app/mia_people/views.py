@@ -92,7 +92,7 @@ def get_architect_details(
     extra_context=None,
 ):
     architect = (
-        Architect.objects.filter(slug=slug)
+        Architect.objects.filter(is_published=True, slug=slug)
         .select_related("birth_place__country")
         .select_related("death_place__country")
         .prefetch_related("universities")

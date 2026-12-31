@@ -103,7 +103,7 @@ def _get_filtered_buildings(cleaned_form_data, buildings):
         if not buildings:
             return buildings.none()
 
-    access_type = cleaned_form_data.get("access_type")
+    access_type = cleaned_form_data.get("access_types")
     if access_type:
         buildings = buildings.filter(access_type=access_type)
         if not buildings:
@@ -244,12 +244,16 @@ def get_building_details(
     if not building:
         return render(request, "404.html", status=404)
 
-    buildings_of_same_city = Building.objects.filter(
-        is_published=True, city=building.city
+    city = building.city
+    country = city.country if city else None
+    buildings_of_same_city = (
+        Building.objects.filter(is_published=True, city=city)
+        if city
+        else Building.objects.filter(pk=building.pk)
     )
 
-    city_fact = Fact.objects.filter(title=building.city).first()
-    country_fact = Fact.objects.filter(title=building.city.country).first()
+    city_fact = Fact.objects.filter(title=city).first() if city else None
+    country_fact = Fact.objects.filter(title=country).first() if country else None
 
     context = {
         "building": building,

@@ -2,7 +2,7 @@ from django.contrib import sitemaps
 from django.urls import reverse
 from mia_buildings.models import Building
 from mia_facts.models import Fact
-from mia_people.models import Architect, Developer, Professor
+from mia_people.models import Architect, Developer
 
 
 class StaticViewSitemap(sitemaps.Sitemap):
@@ -44,17 +44,6 @@ class DevelopersSitemap(sitemaps.Sitemap):
 
     def location(self, obj):
         return reverse("developer-details", kwargs={"slug": obj.slug})
-
-
-class ProfessorsSitemap(sitemaps.Sitemap):
-    def items(self):
-        return Professor.objects.filter(is_published=True)
-
-    def lastmod(self, obj):
-        return obj.updated
-
-    def location(self, obj):
-        return reverse("professor-details", kwargs={"slug": obj.slug})
 
 
 class FactsSitemap(sitemaps.Sitemap):

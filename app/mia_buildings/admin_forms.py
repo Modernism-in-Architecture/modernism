@@ -30,6 +30,8 @@ class MultipleImageFileField(ImageField):
     def clean(self, data, initial=None):
         single_file_clean = super().clean
         if isinstance(data, list | tuple):
+            if not data and self.required:
+                raise ValidationError(self.error_messages["required"], code="required")
             result = [single_file_clean(d, initial) for d in data]
         else:
             result = single_file_clean(data, initial)
